@@ -23,14 +23,14 @@ builder.Services.AddSingleton(new EmbeddingOptions
 {
     ModelPath = Path.Combine(
         builder.Environment.ContentRootPath,
-        "AIModels",
+        "AI_Models",
         "MultilingualE5Small",
         "model.onnx"
     ),
 
     TokenizerPath = Path.Combine(
         builder.Environment.ContentRootPath,
-        "AIModels",
+        "AI_Models",
         "MultilingualE5Small",
         "tokenizer.json"
     )
@@ -80,7 +80,7 @@ builder.Services.AddSingleton(new LLMOptions
 {
     ModelPath = Path.Combine(
         builder.Environment.ContentRootPath,
-        "AIModels",
+        "AI_Models",
         "Qwen",
         "qwen2.5-3b-instruct-q4_k_m.gguf")
 });

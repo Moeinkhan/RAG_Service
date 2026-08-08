@@ -7,19 +7,19 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="AIModels\MultilingualE5Small\model.onnx" />
-    <None Remove="AIModels\MultilingualE5Small\sentencepiece.bpe.model" />
-    <None Remove="AIModels\Qwen\qwen2.5-3b-instruct-q4_k_m.gguf" />
+    <None Remove="AI_Models\MultilingualE5Small\model.onnx" />
+    <None Remove="AI_Models\MultilingualE5Small\sentencepiece.bpe.model" />
+    <None Remove="AI_Models\Qwen\qwen2.5-3b-instruct-q4_k_m.gguf" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="AIModels\MultilingualE5Small\model.onnx">
+    <Content Include="AI_Models\MultilingualE5Small\model.onnx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="AIModels\MultilingualE5Small\sentencepiece.bpe.model">
+    <Content Include="AI_Models\MultilingualE5Small\sentencepiece.bpe.model">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="AIModels\Qwen\qwen2.5-3b-instruct-q4_k_m.gguf">
+    <Content Include="AI_Models\Qwen\qwen2.5-3b-instruct-q4_k_m.gguf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
