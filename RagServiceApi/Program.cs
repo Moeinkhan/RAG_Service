@@ -76,19 +76,25 @@ builder.Services.AddSingleton<SearchService>();
 
 builder.Services.AddSingleton<PromptBuilder>();
 
+builder.Services.AddSingleton(new LLMOptions
+{
+    ModelPath = Path.Combine(
+        builder.Environment.ContentRootPath,
+        "AIModels",
+        "Qwen",
+        "qwen2.5-3b-instruct-q4_k_m.gguf")
+});
+
+builder.Services.AddSingleton<ChatService>();
+
 var app = builder.Build();
 
 ////////
-var indexer = app.Services.GetRequiredService<DocumentIndexer>();
-
-await indexer.IndexAsync("Manual.docx");
-
-Console.WriteLine("Document indexed successfully.");
 
 var searchService = app.Services.GetRequiredService<SearchService>();
 
 var results = await searchService.SearchAsync(
-    "چگونه تنظیمات دستگاه را درست کنم؟");
+    "چگونه یک کاربر جدید بسازم؟");
 
 Console.WriteLine();
 Console.WriteLine("===== SEARCH RESULTS =====");
@@ -97,10 +103,18 @@ var promptBuilder =
     app.Services.GetRequiredService<PromptBuilder>();
 
 var prompt = promptBuilder.Build(
-    "چگونه کاربر جدید ایجاد کنم؟",
+    "چگونه یک کاربر جدید ایجاد کنم؟",
     results);
 
 File.WriteAllText("prompt.txt", prompt);
+
+var chatService =
+    app.Services.GetRequiredService<ChatService>();
+
+var response = await chatService.GenerateAsync(prompt);
+
+File.WriteAllText("output.txt", response);
+
 /////////
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())
