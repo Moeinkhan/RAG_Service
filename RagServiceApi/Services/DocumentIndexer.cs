@@ -47,4 +47,16 @@ public class DocumentIndexer
 
         await _vectorStore.UpsertAsync(chunks);
     }
+
+    public async Task DeleteAsync(string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            throw new ArgumentException(
+                "File name is required.",
+                nameof(fileName));
+        }
+
+        await _vectorStore.DeleteDocumentAsync(fileName);
+    }
 }
