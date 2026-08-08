@@ -9,10 +9,10 @@ using RagServiceApi.VectorStore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-// builder.Services.AddOpenApi();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton(new DocumentOptions
 {
@@ -85,42 +85,12 @@ builder.Services.AddSingleton(new LLMOptions
         "qwen2.5-3b-instruct-q4_k_m.gguf")
 });
 
-builder.Services.AddSingleton<ChatService>();
+builder.Services.AddSingleton<LLMService>();
 
 var app = builder.Build();
 
-////////
-
-var searchService = app.Services.GetRequiredService<SearchService>();
-
-var results = await searchService.SearchAsync(
-    "چگونه یک کاربر جدید بسازم؟");
-
-Console.WriteLine();
-Console.WriteLine("===== SEARCH RESULTS =====");
-
-var promptBuilder =
-    app.Services.GetRequiredService<PromptBuilder>();
-
-var prompt = promptBuilder.Build(
-    "چگونه یک کاربر جدید ایجاد کنم؟",
-    results);
-
-File.WriteAllText("prompt.txt", prompt);
-
-var chatService =
-    app.Services.GetRequiredService<ChatService>();
-
-var response = await chatService.GenerateAsync(prompt);
-
-File.WriteAllText("output.txt", response);
-
-/////////
-// Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.MapOpenApi();
-//}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 

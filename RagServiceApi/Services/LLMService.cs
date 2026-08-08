@@ -5,12 +5,12 @@ using RagServiceApi.Models;
 
 namespace RagServiceApi.Services;
 
-public class ChatService
+public class LLMService
 {
     private readonly LLamaWeights _weights;
     private readonly ModelParams _modelParams;
 
-    public ChatService(LLMOptions options)
+    public LLMService(LLMOptions options)
     {
         if (!File.Exists(options.ModelPath))
         {
