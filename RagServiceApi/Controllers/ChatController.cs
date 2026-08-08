@@ -23,8 +23,7 @@ public class ChatController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<ChatResponse>> Chat(
-        [FromBody] ChatRequest request)
+    public async Task<ActionResult<ChatResponse>> Chat([FromBody] ChatRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Question))
         {
@@ -34,18 +33,20 @@ public class ChatController : ControllerBase
             });
         }
 
-        var results =
-            await _searchService.SearchAsync(
-                request.Question);
+        var results = await _searchService.SearchAsync(request.Question);
 
-        var prompt =
-            _promptBuilder.Build(
-                request.Question,
-                results);
+        if (results.Count == 0)
+        {
+            return Ok(new ChatResponse
+            {
+                Answer = "اطلاعات مورد نظر در مستندات موجود نیست.",
+                Sources = new List<SourceResponse>()
+            });
+        }
 
-        var answer =
-            await _chatService.GenerateAsync(
-                prompt);
+        var prompt =  _promptBuilder.Build(request.Question, results);
+
+        var answer = await _chatService.GenerateAsync(prompt);
 
         var response = new ChatResponse
         {
