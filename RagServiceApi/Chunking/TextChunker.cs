@@ -1,16 +1,20 @@
 ﻿using System.Text;
+using RagServiceApi.Embedding;
 using RagServiceApi.Models;
 
 namespace RagServiceApi.Chunking;
 
 public class TextChunker
 {
-    // فعلاً بر اساس کاراکتر کار می‌کنیم
-    // بعداً به Token تغییرش می‌دهیم.
-    private const int MaxChunkLength = 1200;
+    private const int MaxChunkTokens = 400;
+    private const int OverlapParagraphs = 1;
 
-    // دو پاراگراف همپوشانی
-    private const int OverlapParagraphs = 2;
+    private readonly HuggingFaceTokenizer _tokenizer;
+
+    public TextChunker(HuggingFaceTokenizer tokenizer)
+    {
+        _tokenizer = tokenizer;
+    }
 
     public List<DocumentChunk> CreateChunks(Document document)
     {
@@ -22,6 +26,7 @@ public class TextChunker
         while (startParagraph < document.Paragraphs.Count)
         {
             var builder = new StringBuilder();
+            int chunkTokenCount = 0;
 
             int endParagraph = startParagraph;
 
@@ -29,33 +34,87 @@ public class TextChunker
             {
                 var paragraph = document.Paragraphs[endParagraph];
 
-                // اگر اضافه کردن این پاراگراف باعث بزرگ شدن Chunk شود
+                int paragraphTokenCount =
+                    _tokenizer.CountTokens(paragraph);
+
+                // اگر پاراگراف به تنهایی بزرگ‌تر از حد Chunk است
+                if (paragraphTokenCount > MaxChunkTokens)
+                {
+                    // اگر Chunk فعلی چیزی دارد، اول آن را ذخیره کن
+                    if (builder.Length > 0)
+                    {
+                        chunks.Add(new DocumentChunk
+                        {
+                            Order = chunkOrder++,
+                            DocumentName = document.Name,
+                            StartParagraph = startParagraph,
+                            EndParagraph = endParagraph - 1,
+                            Text = builder.ToString().Trim()
+                        });
+
+                        break;
+                    }
+
+                    // فعلاً این حالت را بعداً کامل‌تر می‌کنیم
+                    builder.AppendLine(paragraph);
+                    endParagraph++;
+
+                    chunks.Add(new DocumentChunk
+                    {
+                        Order = chunkOrder++,
+                        DocumentName = document.Name,
+                        StartParagraph = startParagraph,
+                        EndParagraph = endParagraph - 1,
+                        Text = builder.ToString().Trim()
+                    });
+
+                    break;
+                }
+
+                // اگر اضافه کردن پاراگراف باعث عبور از حد Token شود
                 if (builder.Length > 0 &&
-                    builder.Length + paragraph.Length > MaxChunkLength)
+                    chunkTokenCount + paragraphTokenCount > MaxChunkTokens)
                 {
                     break;
                 }
 
                 builder.AppendLine(paragraph);
 
+                chunkTokenCount += paragraphTokenCount;
                 endParagraph++;
             }
 
-            chunks.Add(new DocumentChunk
+            // اگر Chunk در حالت عادی ساخته شده
+            if (builder.Length > 0 &&
+                endParagraph > startParagraph)
             {
-                Order = chunkOrder++,
-                DocumentName = document.Name,
-                StartParagraph = startParagraph,
-                EndParagraph = endParagraph - 1,
-                Text = builder.ToString().Trim()
-            });
+                // در حالت پاراگراف بزرگ قبلاً اضافه شده
+                bool alreadyAdded =
+                    chunks.Count > 0 &&
+                    chunks[^1].StartParagraph == startParagraph &&
+                    chunks[^1].EndParagraph == endParagraph - 1;
 
-            // اگر به انتهای سند رسیدیم، تمام
+                if (!alreadyAdded)
+                {
+                    chunks.Add(new DocumentChunk
+                    {
+                        Order = chunkOrder++,
+                        DocumentName = document.Name,
+                        StartParagraph = startParagraph,
+                        EndParagraph = endParagraph - 1,
+                        Text = builder.ToString().Trim()
+                    });
+                }
+            }
+
+            // اگر به انتهای سند رسیدیم
             if (endParagraph >= document.Paragraphs.Count)
                 break;
 
-            // شروع Chunk بعدی با همپوشانی
-            startParagraph = Math.Max(0, endParagraph - OverlapParagraphs);
+            // شروع Chunk بعدی با یک پاراگراف overlap
+            startParagraph = Math.Max(
+                startParagraph + 1,
+                endParagraph - OverlapParagraphs);
         }
 
         return chunks;

@@ -17,4 +17,9 @@ public class HuggingFaceTokenizer
             .Encode(text, true)
             .First();
     }
+
+    public int CountTokens(string text)
+    {
+        return Encode(text).Ids.Count;
+    }
 }
