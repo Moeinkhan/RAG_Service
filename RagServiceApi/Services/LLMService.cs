@@ -75,7 +75,7 @@ public class LLMService
 
         var inferenceParams = new InferenceParams
         {
-            MaxTokens = 1024,
+            MaxTokens = 512,
 
             AntiPrompts = new[]
             {

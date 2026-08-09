@@ -34,7 +34,7 @@ public class ChatController : ControllerBase
             });
         }
 
-        var results = await _searchService.SearchAsync(request.Question);
+        var results = await _searchService.SearchAsync(request.Question, minScore: (float)0.83);
 
         if (results.Count == 0)
         {
@@ -83,7 +83,7 @@ public class ChatController : ControllerBase
             return;
         }
 
-        var results = await _searchService.SearchAsync(request.Question);
+        var results = await _searchService.SearchAsync(request.Question, minScore: (float)0.83);
         if (results.Count == 0)
         {
             Response.ContentType = "text/plain; charset=utf-8";
