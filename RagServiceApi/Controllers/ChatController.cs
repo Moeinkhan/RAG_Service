@@ -22,6 +22,7 @@ public class ChatController : ControllerBase
         _chatService = chatService;
     }
 
+
     [HttpPost]
     public async Task<ActionResult<ChatResponse>> Chat([FromBody] ChatRequest request)
     {
@@ -62,5 +63,44 @@ public class ChatController : ControllerBase
         };
 
         return Ok(response);
+    }
+
+
+    [HttpPost("Stream")]
+    public async Task ChatStream([FromBody] ChatRequest request, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.Question))
+        {
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+
+            await Response.WriteAsJsonAsync(
+                new
+                {
+                    error = "Question is required."
+                },
+                cancellationToken);
+
+            return;
+        }
+
+        var results = await _searchService.SearchAsync(request.Question);
+        if (results.Count == 0)
+        {
+            Response.ContentType = "text/plain; charset=utf-8";
+            await Response.WriteAsync("اطلاعات مورد نظر در مستندات موجود نیست.", cancellationToken);
+            return;
+        }
+
+        var prompt = _promptBuilder.Build(request.Question, results);
+
+        Response.StatusCode = StatusCodes.Status200OK;
+        Response.ContentType = "text/plain; charset=utf-8";
+
+        await foreach (var text in _chatService.GenerateStreamAsync(prompt, cancellationToken))
+        {
+            await Response.WriteAsync(text, cancellationToken);
+
+            await Response.Body.FlushAsync(cancellationToken);
+        }
     }
 }

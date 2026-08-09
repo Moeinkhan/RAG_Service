@@ -27,6 +27,7 @@ public class LLMService
         _weights = LLamaWeights.LoadFromFile(_modelParams);
     }
 
+
     public async Task<string> GenerateAsync(string prompt)
     {
         using var context = _weights.CreateContext(_modelParams);
@@ -49,19 +50,54 @@ public class LLMService
                 TopP = 0.9f
             },
 
-            OverflowStrategy =
-                ContextOverflowStrategy.TruncateAndReprefill
+            OverflowStrategy = ContextOverflowStrategy.TruncateAndReprefill
         };
 
         var result = new System.Text.StringBuilder();
 
-        await foreach (var text in executor.InferAsync(
-            prompt,
-            inferenceParams))
+        await foreach (var text in executor.InferAsync(prompt, inferenceParams))
         {
             result.Append(text);
         }
 
         return result.ToString().Trim();
+    }
+
+
+    public async IAsyncEnumerable<string> GenerateStreamAsync(
+    string prompt,
+    [System.Runtime.CompilerServices.EnumeratorCancellation]
+    CancellationToken cancellationToken = default)
+    {
+        using var context = _weights.CreateContext(_modelParams);
+
+        var executor = new InteractiveExecutor(context);
+
+        var inferenceParams = new InferenceParams
+        {
+            MaxTokens = 1024,
+
+            AntiPrompts = new[]
+            {
+                "<|im_end|>",
+                "<|im_start|>"
+            },
+
+            SamplingPipeline = new DefaultSamplingPipeline
+            {
+                Temperature = 0.2f,
+                TopP = 0.9f
+            },
+
+            OverflowStrategy = ContextOverflowStrategy.TruncateAndReprefill
+        };
+
+        await foreach (var text in executor.InferAsync(
+            prompt,
+            inferenceParams)
+            .WithCancellation(cancellationToken))
+        {
+            yield return text;
+        }
     }
 }
