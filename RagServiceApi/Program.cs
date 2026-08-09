@@ -8,33 +8,48 @@ using RagServiceApi.VectorStore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllers();
-
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// Configurations
+var ragConfiguration = builder.Configuration.GetSection("Rag");
 
 builder.Services.AddSingleton(new DocumentOptions
 {
-    DocumentsPath = Path.Combine(builder.Environment.ContentRootPath, "Documents")
+    DocumentsPath = Path.Combine(
+        builder.Environment.ContentRootPath,
+        ragConfiguration["Documents:Path"]!)
 });
 
 builder.Services.AddSingleton(new EmbeddingOptions
 {
     ModelPath = Path.Combine(
         builder.Environment.ContentRootPath,
-        "AI_Models",
-        "MultilingualE5Small",
-        "model.onnx"
-    ),
+        ragConfiguration["Embedding:ModelPath"]!),
 
     TokenizerPath = Path.Combine(
         builder.Environment.ContentRootPath,
-        "AI_Models",
-        "MultilingualE5Small",
-        "tokenizer.json"
-    )
+        ragConfiguration["Embedding:TokenizerPath"]!)
 });
+
+builder.Services.AddSingleton(new QdrantOptions
+{
+    Host = ragConfiguration["Qdrant:Host"]!,
+    Port = int.Parse(ragConfiguration["Qdrant:Port"]!),
+    CollectionName = ragConfiguration["Qdrant:CollectionName"]!,
+    VectorSize = int.Parse(ragConfiguration["Qdrant:VectorSize"]!)
+});
+
+builder.Services.AddSingleton(new LLMOptions
+{
+    ModelPath = Path.Combine(
+        builder.Environment.ContentRootPath,
+        ragConfiguration["LLM:ModelPath"]!)
+});
+
+
+// Add services to the container.
+builder.Services.AddControllers();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton<HuggingFaceTokenizer>(sp =>
 {
@@ -50,14 +65,6 @@ builder.Services.AddSingleton<DocumentEmbeddingService>();
 builder.Services.AddSingleton<WordDocumentReader>();
 
 builder.Services.AddSingleton<TextChunker>();
-
-builder.Services.AddSingleton(new QdrantOptions
-{
-    Host = "localhost",
-    Port = 6334,
-    CollectionName = "documents",
-    VectorSize = 384
-});
 
 builder.Services.AddSingleton(sp =>
 {
@@ -75,15 +82,6 @@ builder.Services.AddSingleton<DocumentIndexer>();
 builder.Services.AddSingleton<SearchService>();
 
 builder.Services.AddSingleton<PromptBuilder>();
-
-builder.Services.AddSingleton(new LLMOptions
-{
-    ModelPath = Path.Combine(
-        builder.Environment.ContentRootPath,
-        "AI_Models",
-        "Qwen",
-        "qwen2.5-3b-instruct-q4_k_m.gguf")
-});
 
 builder.Services.AddSingleton<LLMService>();
 
