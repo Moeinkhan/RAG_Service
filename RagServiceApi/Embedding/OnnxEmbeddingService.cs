@@ -25,15 +25,9 @@ public class OnnxEmbeddingService
     {
         var encoded = _tokenizer.Encode(text);
 
+        var inputIds = encoded.Ids.Select(x => (long)x).ToArray();
 
-        var inputIds = encoded.Ids
-            .Select(x => (long)x)
-            .ToArray();
-
-        var attentionMask = Enumerable
-            .Repeat(1L, inputIds.Length)
-            .ToArray();
-
+        var attentionMask = Enumerable.Repeat(1L, inputIds.Length).ToArray();
 
         var tokenTypeIds = new long[inputIds.Length];
 
@@ -57,28 +51,17 @@ public class OnnxEmbeddingService
 
 
         var inputs = new List<NamedOnnxValue>
-    {
-        NamedOnnxValue.CreateFromTensor(
-            "input_ids",
-            inputIdsTensor),
+        {
+            NamedOnnxValue.CreateFromTensor("input_ids", inputIdsTensor),
 
-        NamedOnnxValue.CreateFromTensor(
-            "attention_mask",
-            attentionTensor),
+            NamedOnnxValue.CreateFromTensor("attention_mask", attentionTensor),
 
-        NamedOnnxValue.CreateFromTensor(
-            "token_type_ids",
-            tokenTypeTensor)
-    };
-
+            NamedOnnxValue.CreateFromTensor("token_type_ids", tokenTypeTensor)
+        };
 
         using var results = _session.Run(inputs);
 
-
-        var output =
-            results.First()
-            .AsTensor<float>();
-
+        var output = results.First().AsTensor<float>();
 
         var dimensions = output.Dimensions.ToArray();
 
@@ -87,7 +70,6 @@ public class OnnxEmbeddingService
 
 
         var embedding = new float[embeddingSize];
-
 
         for (int token = 0; token < tokenCount; token++)
         {
@@ -108,9 +90,7 @@ public class OnnxEmbeddingService
 
 
         // Normalize
-        var magnitude = Math.Sqrt(
-            embedding.Sum(x => x * x));
-
+        var magnitude = Math.Sqrt(embedding.Sum(x => x * x));
 
         for (int i = 0; i < embedding.Length; i++)
         {

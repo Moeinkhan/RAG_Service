@@ -15,8 +15,7 @@ public class DocumentEmbeddingService
     {
         foreach (var chunk in chunks)
         {
-            chunk.Embedding = _embeddingService.CreateEmbedding(
-                $"passage: {chunk.Text}");
+            chunk.Embedding = _embeddingService.CreateEmbedding($"passage: {chunk.Text}");
         }
 
         return chunks;
