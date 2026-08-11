@@ -90,11 +90,14 @@ public class OnnxEmbeddingService
 
 
         // Normalize
-        var magnitude = Math.Sqrt(embedding.Sum(x => x * x));
+        var magnitude = Math.Sqrt(embedding.Sum(x => (double)x * x));
 
-        for (int i = 0; i < embedding.Length; i++)
+        if (magnitude > 0)
         {
-            embedding[i] /= (float)magnitude;
+            for (int i = 0; i < embedding.Length; i++)
+            {
+                embedding[i] /= (float)magnitude;
+            }
         }
 
 
