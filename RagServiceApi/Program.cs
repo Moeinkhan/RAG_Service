@@ -96,4 +96,12 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+using (var scope = app.Services.CreateScope())
+{
+    var vectorStore = scope.ServiceProvider
+        .GetRequiredService<IVectorStore>();
+
+    await vectorStore.InitializeAsync();
+}
+
 app.Run();

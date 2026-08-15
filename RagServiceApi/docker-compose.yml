@@ -1,0 +1,38 @@
+services:
+
+  rag-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: rag-api
+
+    ports:
+      - "8080:8080"
+
+    volumes:
+      - ./Documents:/app/Documents
+
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+
+    depends_on:
+      - qdrant
+
+
+  qdrant:
+    image: qdrant/qdrant:latest
+
+    container_name: qdrant
+
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+
+volumes:
+  qdrant_data:

@@ -1,0 +1,9 @@
+Documents/
+bin/
+obj/
+.vs/
+.git/
+.gitignore
+.gitattributes
+*.user
+*.suo
