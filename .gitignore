@@ -3,6 +3,12 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+# AI Models
+AI_Models/
+
+# Documents
+Documents/
+
 # User-specific files
 *.rsuser
 *.suo
